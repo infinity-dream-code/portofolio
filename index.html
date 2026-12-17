@@ -1888,7 +1888,8 @@
 
         .proj-card:hover {
             border-color: rgba(124, 58, 237, .4);
-            box-shadow: 0 16px 40px rgba(0, 0, 0, .45), 0 0 28px rgba(124, 58, 237, .1)
+            box-shadow: 0 16px 40px rgba(0, 0, 0, .45), 0 0 28px rgba(124, 58, 237, .1);
+            z-index: 2
         }
 
         .proj-card:hover::before,
@@ -3565,7 +3566,7 @@
                 <button type="button" class="proj-filter" data-filter="security" data-i18n="proj_filter_security">Security</button>
                 <button type="button" class="proj-filter" data-filter="ai" data-i18n="proj_filter_ai">AI & Tools</button>
             </div>
-            <div class="projects-grid velocity-skew" id="projectsGrid">
+            <div class="projects-grid" id="projectsGrid">
 
                 <!-- Selamet — Flutter Android -->
                 <div class="proj-card reveal" data-delay="1" onclick="window.open('https://drive.google.com/file/d/1skqijg5IYB6uBCxVNnqpeetWR9Bt5arr/view?usp=sharing','_blank')" data-category="mobile">
@@ -5320,7 +5321,8 @@
                     });
                 });
 
-                function addTilt(selector, intensity) {
+                function addTilt(selector, intensity, opts) {
+                    const axis = (opts && opts.axis) || 'both';
                     document.querySelectorAll(selector).forEach(card => {
                         card.style.transformStyle = 'preserve-3d';
                         card.style.transition = 'transform .35s cubic-bezier(.22, 1, .36, 1), border-color .35s, box-shadow .35s';
@@ -5329,16 +5331,19 @@
                             const x = (e.clientX - r.left) / r.width - .5;
                             const y = (e.clientY - r.top) / r.height - .5;
                             card.style.transition = 'border-color .35s, box-shadow .35s';
-                            // tilt only — no translateY lift (was sticking)
-                            card.style.transform = `perspective(900px) rotateY(${(x * intensity).toFixed(2)}deg) rotateX(${(-y * intensity).toFixed(2)}deg)`;
+                            const ry = (x * intensity).toFixed(2);
+                            const rx = axis === 'y' ? '0' : (-y * intensity).toFixed(2);
+                            // no translateY — prevents jump/stuck lift
+                            card.style.transform = `perspective(1000px) rotateY(${ry}deg) rotateX(${rx}deg)`;
                         });
                         card.addEventListener('mouseleave', () => {
-                            card.style.transition = 'transform .45s cubic-bezier(.22, 1, .36, 1), border-color .35s, box-shadow .35s';
-                            card.style.transform = 'perspective(900px) rotateY(0deg) rotateX(0deg)';
+                            card.style.transition = 'transform .4s cubic-bezier(.22, 1, .36, 1), border-color .35s, box-shadow .35s';
+                            card.style.transform = 'perspective(1000px) rotateY(0deg) rotateX(0deg)';
                         });
                     });
                 }
-                addTilt('.proj-card', 8);
+                // Projects: horizontal tilt only (cursor kanan → miring kiri), no vertical jump
+                addTilt('.proj-card', 7, { axis: 'y' });
                 addTilt('.about-card', 5);
                 addTilt('.skill-item', 9);
 
@@ -5568,21 +5573,6 @@
                     });
                 });
 
-                // Extra lift on project cards (reveal already handles opacity)
-                gsap.utils.toArray('.proj-card').forEach((card, idx) => {
-                    gsap.from(card, {
-                        y: 48,
-                        duration: 0.95,
-                        ease: 'power3.out',
-                        delay: (idx % 3) * 0.06,
-                        scrollTrigger: {
-                            trigger: card,
-                            start: 'top 92%',
-                            once: true
-                        }
-                    });
-                });
-
                 // Skill items subtle pop
                 gsap.utils.toArray('.skill-item').forEach((item, idx) => {
                     gsap.from(item, {
@@ -5755,17 +5745,6 @@
                             thumb.style.setProperty('--mx', '50%');
                             thumb.style.setProperty('--my', '50%');
                         });
-                        if (cursorLabel) {
-                            card.addEventListener('mouseenter', () => {
-                                cursorLabel.textContent = card.getAttribute('onclick') ? 'Visit' : 'View';
-                                cursorLabel.classList.add('is-on');
-                                document.body.classList.add('is-hover-action');
-                            });
-                            card.addEventListener('mouseleave', () => {
-                                cursorLabel.classList.remove('is-on');
-                                document.body.classList.remove('is-hover-action');
-                            });
-                        }
                     });
 
                     document.querySelectorAll('.cert-card').forEach(card => {
