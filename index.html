@@ -3545,12 +3545,26 @@
             </div>
             <div class="proj-filters reveal" role="tablist" aria-label="Project filters">
                 <button type="button" class="proj-filter active" data-filter="all" data-i18n="proj_filter_all">All</button>
+                <button type="button" class="proj-filter" data-filter="mobile" data-i18n="proj_filter_mobile">Mobile</button>
                 <button type="button" class="proj-filter" data-filter="web" data-i18n="proj_filter_web">Web Apps</button>
                 <button type="button" class="proj-filter" data-filter="payment" data-i18n="proj_filter_payment">Payment</button>
                 <button type="button" class="proj-filter" data-filter="security" data-i18n="proj_filter_security">Security</button>
                 <button type="button" class="proj-filter" data-filter="ai" data-i18n="proj_filter_ai">AI & Tools</button>
             </div>
             <div class="projects-grid velocity-skew" id="projectsGrid">
+
+                <!-- Selamet — Flutter Android -->
+                <div class="proj-card reveal" data-delay="1" onclick="window.open('https://drive.google.com/file/d/1skqijg5IYB6uBCxVNnqpeetWR9Bt5arr/view?usp=sharing','_blank')" data-category="mobile">
+                    <div class="proj-thumb"><img src="https://i.ibb.co.com/yBV7p38S/Whats-App-Image-2026-12-17-at-11-21-19.jpg" alt="Selamet — Aplikasi Kesiapsiagaan Bencana" loading="lazy">
+                        <div class="proj-shine" aria-hidden="true"></div>
+                        <div class="proj-overlay"><span class="proj-overlay-text">→ View App</span></div>
+                    </div>
+                    <div class="proj-body">
+                        <div class="proj-title">Selamet — Aplikasi Kesiapsiagaan Bencana</div>
+                        <p class="proj-desc" data-i18n="p31_desc">Android emergency preparedness app built with Flutter and a Laravel backend. Includes SOS, emergency contacts, earthquake alerts from InaTEWS & BMKG API, community modes (RT, family, and more), plus earthquake preparedness guides.</p>
+                        <div class="proj-tags"><span class="tag">Flutter</span><span class="tag">Android</span><span class="tag">Laravel</span><span class="tag">BMKG API</span><span class="tag">InaTEWS</span></div>
+                    </div>
+                </div>
 
                 <!-- Laporan Cashless Arrohmah Putri -->
                 <div class="proj-card reveal" data-delay="1" onclick="window.open('https://intra-artri.smartpayment.co.id/laporan-cashless','_blank')" data-category="payment">
@@ -4513,6 +4527,7 @@
                     p14_desc: "Platform novel online dengan CRUD, sistem like, komunitas penulis, dan halaman donasi.",
                     p15_desc: "Sistem manajemen keuangan untuk pemasukan, pengeluaran, budgeting, dan pelaporan.",
                     proj_filter_all: "Semua",
+                    proj_filter_mobile: "Mobile",
                     proj_filter_web: "Web Apps",
                     proj_filter_payment: "Payment",
                     proj_filter_security: "Security",
@@ -4578,6 +4593,7 @@
                     p28_desc: "Dashboard monitoring transaksi kantin cashless dengan filter, ringkasan periode, dan ekspor Excel/PDF untuk laporan teller.",
                     p29_desc: "Sistem pembayaran tagihan siswa untuk mencari siswa, memuat tagihan belum lunas, memproses pembayaran, dan cetak kuitansi.",
                     p30_desc: "Portal cek dan bayar tagihan siswa multi account melalui Virtual Account.",
+                    p31_desc: "Aplikasi Android kesiapsiagaan bencana dengan Flutter dan backend Laravel. Dilengkapi SOS, kontak darurat, notifikasi gempa dari InaTEWS & API BMKG, mode komunitas (RT, keluarga, dll), serta panduan gempa.",
                 },
                 en: {
                     nav_home: "Home",
@@ -4645,6 +4661,7 @@
                     p14_desc: "Online novel platform with CRUD, like system, writer community, and donation page.",
                     p15_desc: "Financial management system for income, expenses, budgeting, and reporting.",
                     proj_filter_all: "All",
+                    proj_filter_mobile: "Mobile",
                     proj_filter_web: "Web Apps",
                     proj_filter_payment: "Payment",
                     proj_filter_security: "Security",
@@ -4710,6 +4727,7 @@
                     p28_desc: "Cashless canteen transaction monitoring dashboard with filters, period summary, and Excel/PDF export for teller reports.",
                     p29_desc: "Student billing payment system to search students, load unpaid bills, process payments, and print receipts.",
                     p30_desc: "Multi-account student billing portal for checking and paying bills via Virtual Account.",
+                    p31_desc: "Android emergency preparedness app built with Flutter and a Laravel backend. Includes SOS, emergency contacts, earthquake alerts from InaTEWS & BMKG API, community modes (RT, family, and more), plus earthquake preparedness guides.",
                 }
             };
 
