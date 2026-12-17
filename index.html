@@ -188,7 +188,7 @@
             width: 0%
         }
 
-        nav {
+        nav#navbar {
             position: fixed;
             top: 0;
             left: 0;
@@ -197,7 +197,7 @@
             transition: background .3s, backdrop-filter .3s
         }
 
-        nav.scrolled {
+        nav#navbar.scrolled {
             background: rgba(5, 5, 8, .88);
             backdrop-filter: blur(24px);
             border-bottom: 1px solid var(--border2)
@@ -631,7 +631,7 @@
             gap: 80px;
             align-items: center;
             position: relative;
-            z-index: 1;
+            z-index: 5;
             width: 100%;
             will-change: transform
         }
@@ -692,27 +692,36 @@
 
         .hero-name .line2 {
             display: block;
-            background: linear-gradient(120deg, var(--violet2), var(--mint), var(--cyan), var(--violet2));
-            background-size: 300% auto;
+            background: linear-gradient(120deg, #c4b5fd, #5eead4, #67e8f9, #c4b5fd);
+            background-size: 220% auto;
             -webkit-background-clip: text;
             background-clip: text;
             -webkit-text-fill-color: transparent;
-            animation: gradientShift 6s ease infinite
+            animation: gradientShift 7s ease infinite;
+            opacity: 0;
+            transform: translateY(24px);
+            filter: blur(6px);
+            transition: opacity .9s var(--ease-out) .15s, transform 1s var(--ease-out) .15s, filter .8s ease .15s
         }
 
-        .hero-name .char {
+        .hero-name.is-in .line2 {
+            opacity: 1;
+            transform: none;
+            filter: none
+        }
+
+        /* Only split plain white line — never clip gradient text into chars */
+        .hero-name .line1 .char {
             display: inline-block;
             opacity: 0;
-            transform: translateY(1.1em) rotateX(-40deg);
-            filter: blur(8px);
-            transition: opacity .7s var(--ease-out), transform .85s var(--ease-out), filter .7s ease;
+            transform: translateY(1.1em);
+            transition: opacity .7s var(--ease-out), transform .85s var(--ease-out);
             transform-origin: bottom center
         }
 
-        .hero-name.is-in .char {
+        .hero-name.is-in .line1 .char {
             opacity: 1;
-            transform: none;
-            filter: blur(0)
+            transform: none
         }
 
         @keyframes gradientShift {
@@ -3244,7 +3253,8 @@
                 scroll-behavior: auto !important
             }
 
-            .hero-name .char {
+            .hero-name .line1 .char,
+            .hero-name .line2 {
                 opacity: 1 !important;
                 transform: none !important;
                 filter: none !important
@@ -3257,8 +3267,120 @@
             .page-grain,
             .cursor-trail,
             .float-orb,
-            .hero-aurora {
+            .hero-aurora,
+            .page-spotlight,
+            .cursor-label,
+            .section-rail {
                 display: none !important
+            }
+        }
+
+        /* ===== WOW LAYER ===== */
+        .page-spotlight {
+            position: fixed;
+            inset: 0;
+            z-index: 0; /* behind content — never cover hero text */
+            pointer-events: none;
+            background: radial-gradient(420px circle at var(--spot-x, 50%) var(--spot-y, 40%), rgba(124, 58, 237, .1), transparent 55%);
+            opacity: .7;
+            transition: opacity .4s
+        }
+
+        .cursor-label {
+            position: fixed;
+            z-index: 100011;
+            left: -999px;
+            top: -999px;
+            transform: translate(-50%, -50%) scale(.6);
+            pointer-events: none;
+            opacity: 0;
+            font-family: var(--font-mono);
+            font-size: .68rem;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+            color: #03030a;
+            background: var(--mint);
+            padding: 10px 14px;
+            border-radius: 999px;
+            font-weight: 700;
+            transition: opacity .25s, transform .35s var(--ease-out);
+            white-space: nowrap
+        }
+
+        .cursor-label.is-on {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1)
+        }
+
+        body.is-hover-action .cursor-dot {
+            opacity: 0
+        }
+
+        body.is-hover-action .cursor-ring {
+            width: 78px;
+            height: 78px;
+            border-color: rgba(6, 255, 165, .9);
+            background: rgba(6, 255, 165, .08)
+        }
+
+        .section-rail {
+            position: fixed;
+            left: auto;
+            right: 18px;
+            top: 50%;
+            bottom: auto;
+            width: auto;
+            height: auto;
+            transform: translateY(-50%);
+            z-index: 850;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 10px;
+            border-radius: 999px;
+            background: rgba(10, 10, 22, .55);
+            border: 1px solid rgba(255, 255, 255, .08);
+            backdrop-filter: blur(12px)
+        }
+
+        .section-rail button {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            border: 0;
+            padding: 0;
+            background: rgba(240, 238, 255, .25);
+            cursor: pointer;
+            transition: transform .3s, background .3s, box-shadow .3s
+        }
+
+        .section-rail button.is-active {
+            background: var(--mint);
+            transform: scale(1.45);
+            box-shadow: 0 0 14px rgba(6, 255, 165, .55)
+        }
+
+        .proj-card .proj-thumb {
+            --mx: 50%;
+            --my: 50%;
+            --rx: 0deg;
+            --ry: 0deg
+        }
+
+        .proj-card.is-liquid .proj-thumb img {
+            transform: translateY(var(--py, -6%)) scale(1.08) rotateX(var(--rx)) rotateY(var(--ry));
+            transition: transform .15s ease-out, filter .35s
+        }
+
+        .scramble-char {
+            display: inline-block;
+            min-width: .55ch
+        }
+
+        @media (max-width: 900px) {
+            .section-rail {
+                display: none
             }
         }
     </style>
@@ -3267,10 +3389,13 @@
 <body>
 
     <div class="page-grain" aria-hidden="true"></div>
+    <div class="page-spotlight" id="pageSpotlight" aria-hidden="true"></div>
     <div class="cursor-trail" id="cursorTrail" aria-hidden="true"></div>
     <div class="cursor-dot" id="cursorDot"></div>
     <div class="cursor-ring" id="cursorRing"></div>
+    <div class="cursor-label" id="cursorLabel">View</div>
     <div class="progress-bar" id="progressBar"></div>
+    <div class="section-rail" id="sectionRail" role="navigation" aria-label="Section navigation"></div>
 
     <nav id="navbar">
         <div class="nav-inner">
@@ -3331,7 +3456,7 @@
                 </div>
                 <h1 class="hero-name" id="heroName" aria-label="Niko Surya Adi Prananta">
                     <span class="line1" data-split="Niko Surya"></span>
-                    <span class="line2" data-split="Adi Prananta"></span>
+                    <span class="line2">Adi Prananta</span>
                 </h1>
                 <div class="hero-role reveal" data-delay="2">
                     <span class="hero-type" id="heroType" title="Klik untuk skip">
@@ -4730,11 +4855,11 @@
             const sections = document.querySelectorAll('section,#hero');
             const navLinks = document.querySelectorAll('.nav-links a');
 
-            /* Hero name letter-split entrance */
+            /* Hero name letter-split entrance (line1 only — keep gradient line2 intact) */
             (function initHeroSplit() {
                 const name = document.getElementById('heroName');
                 if (!name) return;
-                name.querySelectorAll('[data-split]').forEach(line => {
+                name.querySelectorAll('.line1[data-split]').forEach(line => {
                     const text = line.getAttribute('data-split') || '';
                     line.textContent = '';
                     [...text].forEach((ch, i) => {
@@ -4814,6 +4939,10 @@
             });
 
             const useCustomCursor = window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 769px)').matches;
+            const spot = document.getElementById('pageSpotlight');
+            const cursorLabel = document.getElementById('cursorLabel');
+            let labelLx = 0, labelLy = 0, labelTx = 0, labelTy = 0;
+
             if (useCustomCursor) {
                 const dot = document.getElementById('cursorDot');
                 const ring = document.getElementById('cursorRing');
@@ -4827,6 +4956,10 @@
                 window.addEventListener('mousemove', e => {
                     mx = e.clientX;
                     my = e.clientY;
+                    labelTx = mx;
+                    labelTy = my;
+                    document.documentElement.style.setProperty('--spot-x', mx + 'px');
+                    document.documentElement.style.setProperty('--spot-y', my + 'px');
                     dot.style.left = mx + 'px';
                     dot.style.top = my + 'px';
                     dot.style.opacity = '1';
@@ -4839,11 +4972,17 @@
                     ry += (my - ry) * .18;
                     tx += (mx - tx) * .08;
                     ty += (my - ty) * .08;
+                    labelLx += (labelTx - labelLx) * .18;
+                    labelLy += (labelTy - labelLy) * .18;
                     ring.style.left = rx + 'px';
                     ring.style.top = ry + 'px';
                     if (trail) {
                         trail.style.left = tx + 'px';
                         trail.style.top = ty + 'px';
+                    }
+                    if (cursorLabel) {
+                        cursorLabel.style.left = labelLx + 'px';
+                        cursorLabel.style.top = labelLy + 'px';
                     }
                     requestAnimationFrame(animRing)
                 }
@@ -4869,12 +5008,15 @@
                 document.getElementById('cursorRing').style.display = 'none';
                 const trail = document.getElementById('cursorTrail');
                 if (trail) trail.style.display = 'none';
+                if (cursorLabel) cursorLabel.style.display = 'none';
+                if (spot) spot.style.display = 'none';
             }
 
             const canvas = document.getElementById('heroCanvas');
             const ctx = canvas.getContext('2d');
             let w, h, particles = [];
             const mouseP = { x: -9999, y: -9999, active: false };
+            const ripples = [];
 
             function resize() {
                 w = canvas.width = window.innerWidth;
@@ -4882,6 +5024,17 @@
             }
             resize();
             window.addEventListener('resize', resize);
+
+            function spawnRipple(x, y, strong) {
+                ripples.push({
+                    x, y,
+                    r: 0,
+                    max: strong ? 280 : 160,
+                    a: strong ? 0.55 : 0.35,
+                    w: strong ? 2.4 : 1.4
+                });
+            }
+
             class Particle {
                 constructor() {
                     this.reset()
@@ -4903,22 +5056,35 @@
                         const dx = mouseP.x - this.x;
                         const dy = mouseP.y - this.y;
                         const d2 = dx * dx + dy * dy;
-                        if (d2 < 28000) {
+                        if (d2 < 36000) {
                             const d = Math.sqrt(d2) || 1;
-                            const force = (1 - d / 170) * 0.055;
+                            const force = (1 - d / 190) * 0.07;
                             this.vx += (dx / d) * force;
                             this.vy += (dy / d) * force;
                         }
-                        if (d2 < 3600) {
-                            this.vx -= dx * 0.002;
-                            this.vy -= dy * 0.002;
+                        if (d2 < 4200) {
+                            this.vx -= dx * 0.0025;
+                            this.vy -= dy * 0.0025;
+                        }
+                    }
+                    // Ripple shockwaves push particles
+                    for (let i = 0; i < ripples.length; i++) {
+                        const rip = ripples[i];
+                        const dx = this.x - rip.x;
+                        const dy = this.y - rip.y;
+                        const d = Math.sqrt(dx * dx + dy * dy) || 1;
+                        const band = Math.abs(d - rip.r);
+                        if (band < 28) {
+                            const f = (1 - band / 28) * 0.9;
+                            this.vx += (dx / d) * f;
+                            this.vy += (dy / d) * f;
                         }
                     }
                     this.vx *= 0.985;
                     this.vy *= 0.985;
                     this.x += this.vx;
                     this.y += this.vy;
-                    this.a -= .0018;
+                    this.a -= .0016;
                     if (this.a <= 0 || this.x < -20 || this.x > w + 20 || this.y < -20 || this.y > h + 20) this.reset();
                 }
                 draw() {
@@ -4929,7 +5095,7 @@
                     ctx.fill();
                 }
             }
-            for (let i = 0; i < 130; i++) particles.push(new Particle());
+            for (let i = 0; i < 160; i++) particles.push(new Particle());
 
             function drawLines() {
                 for (let i = 0; i < particles.length; i++) {
@@ -4937,13 +5103,13 @@
                         const dx = particles[i].x - particles[j].x,
                             dy = particles[i].y - particles[j].y;
                         const d = Math.sqrt(dx * dx + dy * dy);
-                        if (d < 140) {
+                        if (d < 145) {
                             ctx.beginPath();
                             ctx.moveTo(particles[i].x, particles[i].y);
                             ctx.lineTo(particles[j].x, particles[j].y);
-                            const a = (1 - d / 140) * .12;
+                            const a = (1 - d / 145) * .14;
                             ctx.strokeStyle = `rgba(157,92,246,${a})`;
-                            ctx.lineWidth = .6;
+                            ctx.lineWidth = .65;
                             ctx.stroke();
                         }
                     }
@@ -4952,25 +5118,65 @@
                     particles.forEach(p => {
                         const dx = mouseP.x - p.x, dy = mouseP.y - p.y;
                         const d = Math.sqrt(dx * dx + dy * dy);
-                        if (d < 160) {
+                        if (d < 180) {
                             ctx.beginPath();
                             ctx.moveTo(p.x, p.y);
                             ctx.lineTo(mouseP.x, mouseP.y);
-                            ctx.strokeStyle = `rgba(6,255,165,${(1 - d / 160) * .1})`;
-                            ctx.lineWidth = .5;
+                            ctx.strokeStyle = `rgba(6,255,165,${(1 - d / 180) * .14})`;
+                            ctx.lineWidth = .55;
                             ctx.stroke();
                         }
                     });
                 }
             }
 
+            function drawRipples() {
+                for (let i = ripples.length - 1; i >= 0; i--) {
+                    const rip = ripples[i];
+                    rip.r += 3.2;
+                    rip.a *= 0.975;
+                    ctx.beginPath();
+                    ctx.arc(rip.x, rip.y, rip.r, 0, Math.PI * 2);
+                    ctx.strokeStyle = `rgba(6,255,165,${rip.a})`;
+                    ctx.lineWidth = rip.w;
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.arc(rip.x, rip.y, rip.r * 0.72, 0, Math.PI * 2);
+                    ctx.strokeStyle = `rgba(157,92,246,${rip.a * 0.55})`;
+                    ctx.lineWidth = rip.w * 0.7;
+                    ctx.stroke();
+                    if (rip.r > rip.max || rip.a < 0.02) ripples.splice(i, 1);
+                }
+            }
+
+            let lastRipple = 0;
+            const heroEl = document.getElementById('hero');
+            if (heroEl) {
+                heroEl.addEventListener('mousemove', e => {
+                    const now = performance.now();
+                    if (now - lastRipple > 140) {
+                        spawnRipple(e.clientX, e.clientY, false);
+                        lastRipple = now;
+                    }
+                });
+                heroEl.addEventListener('click', e => spawnRipple(e.clientX, e.clientY, true));
+            }
+
             function animCanvas() {
                 ctx.clearRect(0, 0, w, h);
+                // soft vignette energy
+                const g = ctx.createRadialGradient(mouseP.active ? mouseP.x : w * .65, mouseP.active ? mouseP.y : h * .4, 0, mouseP.active ? mouseP.x : w * .65, mouseP.active ? mouseP.y : h * .4, Math.max(w, h) * .55);
+                g.addColorStop(0, 'rgba(124,58,237,0.08)');
+                g.addColorStop(0.45, 'rgba(6,255,165,0.03)');
+                g.addColorStop(1, 'rgba(0,0,0,0)');
+                ctx.fillStyle = g;
+                ctx.fillRect(0, 0, w, h);
                 particles.forEach(p => {
                     p.update();
                     p.draw()
                 });
                 drawLines();
+                drawRipples();
                 requestAnimationFrame(animCanvas);
             }
             animCanvas();
@@ -5336,24 +5542,6 @@
                     });
                 });
 
-                // Hero fades/scales away as you leave (depth)
-                const hero = document.getElementById('hero');
-                const heroInner = document.getElementById('heroInner');
-                if (hero && heroInner) {
-                    gsap.to(heroInner, {
-                        y: 80,
-                        scale: 0.92,
-                        opacity: 0.25,
-                        ease: 'none',
-                        scrollTrigger: {
-                            trigger: hero,
-                            start: 'top top',
-                            end: 'bottom top',
-                            scrub: true
-                        }
-                    });
-                }
-
                 // Project image parallax + scale on scroll
                 document.querySelectorAll('.proj-card .proj-thumb img').forEach(img => {
                     gsap.fromTo(img,
@@ -5464,6 +5652,141 @@
                     trail.style.mixBlendMode = 'screen';
                     trail.style.width = '240px';
                     trail.style.height = '240px';
+                }
+            })();
+
+            /* ===== WOW INTERACTIONS ===== */
+            (function initWowLayer() {
+                if (reducedMotion) return;
+                const fine = window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 901px)').matches;
+
+                // Section rail
+                (function initRail() {
+                    const rail = document.getElementById('sectionRail');
+                    if (!rail) return;
+                    const ids = ['hero', 'projects', 'skills', 'experience', 'certifications', 'about'];
+                    ids.forEach(id => {
+                        if (!document.getElementById(id)) return;
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.setAttribute('aria-label', id);
+                        btn.addEventListener('click', () => {
+                            const el = document.getElementById(id);
+                            if (!el) return;
+                            if (lenis) lenis.scrollTo(el, { offset: -70 });
+                            else el.scrollIntoView({ behavior: 'smooth' });
+                        });
+                        rail.appendChild(btn);
+                    });
+                    const buttons = [...rail.querySelectorAll('button')];
+                    const map = ids.map(id => document.getElementById(id)).filter(Boolean);
+                    if (typeof ScrollTrigger !== 'undefined') {
+                        map.forEach((sec, i) => {
+                            ScrollTrigger.create({
+                                trigger: sec,
+                                start: 'top center',
+                                end: 'bottom center',
+                                onToggle: self => {
+                                    if (self.isActive && buttons[i]) {
+                                        buttons.forEach(b => b.classList.remove('is-active'));
+                                        buttons[i].classList.add('is-active');
+                                    }
+                                }
+                            });
+                        });
+                    }
+                })();
+
+                // Text scramble on section labels
+                (function initScramble() {
+                    const glyphs = '!<>-_\\/[]{}—=+*^?#________';
+                    function scramble(el) {
+                        const original = el.textContent;
+                        if (!original || el.dataset.scrambled) return;
+                        el.dataset.scrambled = '1';
+                        let frame = 0;
+                        const queue = Math.max(12, original.length * 2);
+                        const id = setInterval(() => {
+                            el.textContent = original.split('').map((ch, i) => {
+                                if (ch === ' ') return ' ';
+                                if (i < frame / 2) return original[i];
+                                return glyphs[Math.floor(Math.random() * glyphs.length)];
+                            }).join('');
+                            frame++;
+                            if (frame > queue) {
+                                clearInterval(id);
+                                el.textContent = original;
+                            }
+                        }, 28);
+                    }
+                    document.querySelectorAll('.sec-label').forEach(label => {
+                        if (typeof ScrollTrigger === 'undefined') return;
+                        ScrollTrigger.create({
+                            trigger: label,
+                            start: 'top 90%',
+                            once: true,
+                            onEnter: () => scramble(label)
+                        });
+                    });
+                })();
+
+                // Project liquid hover + cursor label
+                if (fine) {
+                    document.querySelectorAll('.proj-card').forEach(card => {
+                        card.classList.add('is-liquid');
+                        const thumb = card.querySelector('.proj-thumb');
+                        if (!thumb) return;
+                        card.addEventListener('mousemove', e => {
+                            const r = thumb.getBoundingClientRect();
+                            const px = (e.clientX - r.left) / r.width;
+                            const py = (e.clientY - r.top) / r.height;
+                            thumb.style.setProperty('--mx', (px * 100) + '%');
+                            thumb.style.setProperty('--my', (py * 100) + '%');
+                            thumb.style.setProperty('--ry', ((px - .5) * 14).toFixed(2) + 'deg');
+                            thumb.style.setProperty('--rx', ((.5 - py) * 10).toFixed(2) + 'deg');
+                        });
+                        card.addEventListener('mouseleave', () => {
+                            thumb.style.setProperty('--rx', '0deg');
+                            thumb.style.setProperty('--ry', '0deg');
+                        });
+                        if (cursorLabel) {
+                            card.addEventListener('mouseenter', () => {
+                                cursorLabel.textContent = card.getAttribute('onclick') ? 'Visit' : 'View';
+                                cursorLabel.classList.add('is-on');
+                                document.body.classList.add('is-hover-action');
+                            });
+                            card.addEventListener('mouseleave', () => {
+                                cursorLabel.classList.remove('is-on');
+                                document.body.classList.remove('is-hover-action');
+                            });
+                        }
+                    });
+
+                    document.querySelectorAll('.cert-card').forEach(card => {
+                        if (!cursorLabel) return;
+                        card.addEventListener('mouseenter', () => {
+                            cursorLabel.textContent = 'Zoom';
+                            cursorLabel.classList.add('is-on');
+                            document.body.classList.add('is-hover-action');
+                        });
+                        card.addEventListener('mouseleave', () => {
+                            cursorLabel.classList.remove('is-on');
+                            document.body.classList.remove('is-hover-action');
+                        });
+                    });
+                }
+
+                // Counter magnetic punch when entering view
+                const counter = document.querySelector('.projects-counter');
+                if (counter && typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
+                    gsap.from(counter, {
+                        scale: 0.7,
+                        opacity: 0,
+                        y: 40,
+                        duration: 1.1,
+                        ease: 'power4.out',
+                        scrollTrigger: { trigger: counter, start: 'top 85%', once: true }
+                    });
                 }
             })();
 
