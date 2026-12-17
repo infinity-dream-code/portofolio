@@ -1846,7 +1846,8 @@
             border: 1px solid var(--border2);
             border-radius: 18px;
             overflow: hidden;
-            transition: transform .35s cubic-bezier(.22, 1, .36, 1), border-color .35s, box-shadow .35s;
+            transform-style: preserve-3d;
+            transition: border-color .35s, box-shadow .35s;
             cursor: pointer;
             display: flex;
             flex-direction: column;
@@ -1904,16 +1905,17 @@
 
         .proj-thumb img {
             width: 100%;
-            height: 118%;
+            height: 100%;
             object-fit: cover;
-            transition: transform .7s var(--ease-out), filter .45s;
+            transition: transform .65s cubic-bezier(.22, 1, .36, 1), filter .45s ease;
             will-change: transform;
-            transform: translateY(var(--py, -6%)) scale(1.05)
+            transform: scale(1.02);
+            transform-origin: center center
         }
 
         .proj-card:hover .proj-thumb img {
-            transform: translateY(calc(var(--py, -6%) - 2%)) scale(1.14);
-            filter: brightness(1.08) saturate(1.1)
+            transform: scale(1.1);
+            filter: brightness(1.06) saturate(1.08)
         }
 
         /* Portrait phone — same thumb height as web cards, full UI visible (no crop) */
@@ -3139,20 +3141,6 @@
                     to { transform: translateY(18%) }
                 }
 
-                .proj-thumb img {
-                    animation: thumbParallax linear both;
-                    animation-timeline: view();
-                    animation-range: entry 0% cover 100%
-                }
-
-                @keyframes thumbParallax {
-                    from { transform: translateY(-12%) scale(1.08) }
-                    to { transform: translateY(4%) scale(1.08) }
-                }
-
-                .proj-card:hover .proj-thumb img {
-                    animation: none
-                }
             }
         }
 
@@ -3397,11 +3385,6 @@
             --my: 50%;
             --rx: 0deg;
             --ry: 0deg
-        }
-
-        .proj-card.is-liquid .proj-thumb img {
-            transform: translateY(var(--py, -6%)) scale(1.08) rotateX(var(--rx)) rotateY(var(--ry));
-            transition: transform .15s ease-out, filter .35s
         }
 
         .scramble-char {
@@ -4958,16 +4941,6 @@
                     a.classList.toggle('active', href === cur);
                 });
                 if (!parallaxRaf && !reducedMotion) parallaxRaf = requestAnimationFrame(applyParallax);
-
-                // JS fallback thumb parallax if CSS scroll-driven unsupported
-                if (!CSS.supports('animation-timeline', 'view()')) {
-                    document.querySelectorAll('.proj-card:not(.is-hidden) .proj-thumb img').forEach(img => {
-                        const r = img.getBoundingClientRect();
-                        const vh = window.innerHeight || 1;
-                        const p = Math.min(1, Math.max(0, 1 - (r.top + r.height) / (vh + r.height)));
-                        img.style.setProperty('--py', (-10 + p * 14) + '%');
-                    });
-                }
             }
             window.addEventListener('scroll', onScroll, {
                 passive: true
@@ -5350,17 +5323,22 @@
                 function addTilt(selector, intensity) {
                     document.querySelectorAll(selector).forEach(card => {
                         card.style.transformStyle = 'preserve-3d';
+                        card.style.transition = 'transform .35s cubic-bezier(.22, 1, .36, 1), border-color .35s, box-shadow .35s';
                         card.addEventListener('mousemove', e => {
                             const r = card.getBoundingClientRect();
                             const x = (e.clientX - r.left) / r.width - .5;
                             const y = (e.clientY - r.top) / r.height - .5;
-                            card.style.transform = `perspective(900px) rotateY(${x*intensity}deg) rotateX(${-y*intensity}deg) translateY(-6px)`;
+                            card.style.transition = 'border-color .35s, box-shadow .35s';
+                            // tilt only — no translateY lift (was sticking)
+                            card.style.transform = `perspective(900px) rotateY(${(x * intensity).toFixed(2)}deg) rotateX(${(-y * intensity).toFixed(2)}deg)`;
                         });
                         card.addEventListener('mouseleave', () => {
-                            card.style.transform = '';
+                            card.style.transition = 'transform .45s cubic-bezier(.22, 1, .36, 1), border-color .35s, box-shadow .35s';
+                            card.style.transform = 'perspective(900px) rotateY(0deg) rotateX(0deg)';
                         });
                     });
                 }
+                addTilt('.proj-card', 8);
                 addTilt('.about-card', 5);
                 addTilt('.skill-item', 9);
 
@@ -5590,24 +5568,6 @@
                     });
                 });
 
-                // Project image parallax + scale on scroll (skip phone screenshots)
-                document.querySelectorAll('.proj-card .proj-thumb:not(.is-phone) img').forEach(img => {
-                    gsap.fromTo(img,
-                        { yPercent: -12, scale: 1.12 },
-                        {
-                            yPercent: 8,
-                            scale: 1.05,
-                            ease: 'none',
-                            scrollTrigger: {
-                                trigger: img.closest('.proj-card'),
-                                start: 'top bottom',
-                                end: 'bottom top',
-                                scrub: true
-                            }
-                        }
-                    );
-                });
-
                 // Extra lift on project cards (reveal already handles opacity)
                 gsap.utils.toArray('.proj-card').forEach((card, idx) => {
                     gsap.from(card, {
@@ -5778,28 +5738,23 @@
                     });
                 })();
 
-                // Project liquid hover + cursor label
+                // Project spotlight + cursor label (zoom handled by CSS)
                 if (fine) {
                     document.querySelectorAll('.proj-card').forEach(card => {
                         const thumb = card.querySelector('.proj-thumb');
                         if (!thumb) return;
-                        const isPhone = thumb.classList.contains('is-phone');
-                        if (!isPhone) card.classList.add('is-liquid');
-                        if (!isPhone) {
-                            card.addEventListener('mousemove', e => {
-                                const r = thumb.getBoundingClientRect();
-                                const px = (e.clientX - r.left) / r.width;
-                                const py = (e.clientY - r.top) / r.height;
-                                thumb.style.setProperty('--mx', (px * 100) + '%');
-                                thumb.style.setProperty('--my', (py * 100) + '%');
-                                thumb.style.setProperty('--ry', ((px - .5) * 14).toFixed(2) + 'deg');
-                                thumb.style.setProperty('--rx', ((.5 - py) * 10).toFixed(2) + 'deg');
-                            });
-                            card.addEventListener('mouseleave', () => {
-                                thumb.style.setProperty('--rx', '0deg');
-                                thumb.style.setProperty('--ry', '0deg');
-                            });
-                        }
+                        card.classList.add('is-liquid');
+                        card.addEventListener('mousemove', e => {
+                            const r = thumb.getBoundingClientRect();
+                            const px = (e.clientX - r.left) / r.width;
+                            const py = (e.clientY - r.top) / r.height;
+                            thumb.style.setProperty('--mx', (px * 100) + '%');
+                            thumb.style.setProperty('--my', (py * 100) + '%');
+                        });
+                        card.addEventListener('mouseleave', () => {
+                            thumb.style.setProperty('--mx', '50%');
+                            thumb.style.setProperty('--my', '50%');
+                        });
                         if (cursorLabel) {
                             card.addEventListener('mouseenter', () => {
                                 cursorLabel.textContent = card.getAttribute('onclick') ? 'Visit' : 'View';
