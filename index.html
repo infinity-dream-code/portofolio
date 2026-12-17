@@ -1887,8 +1887,7 @@
 
         .proj-card:hover {
             border-color: rgba(124, 58, 237, .4);
-            transform: translateY(-10px);
-            box-shadow: 0 28px 70px rgba(0, 0, 0, .6), 0 0 40px rgba(124, 58, 237, .12)
+            box-shadow: 0 16px 40px rgba(0, 0, 0, .45), 0 0 28px rgba(124, 58, 237, .1)
         }
 
         .proj-card:hover::before,
@@ -1917,28 +1916,30 @@
             filter: brightness(1.08) saturate(1.1)
         }
 
-        /* Portrait phone screenshots — show full device, don't crop */
+        /* Portrait phone — same thumb height as web cards, full UI visible (no crop) */
         .proj-thumb.is-phone {
-            height: 320px;
-            background: radial-gradient(circle at 50% 30%, #1a1430, #080810 70%);
+            height: 180px;
+            background: radial-gradient(circle at 50% 40%, #1c1533, #07070f 70%);
             display: flex;
             align-items: center;
-            justify-content: center
+            justify-content: center;
+            padding: 8px 0
         }
 
         .proj-thumb.is-phone img {
             width: auto;
-            max-width: 46%;
-            height: 92%;
+            height: 100%;
+            max-width: 100%;
             object-fit: contain;
+            object-position: center;
             transform: none;
-            border-radius: 18px;
-            box-shadow: 0 18px 40px rgba(0, 0, 0, .55)
+            border-radius: 14px;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, .45)
         }
 
         .proj-card:hover .proj-thumb.is-phone img,
         .proj-card.is-liquid .proj-thumb.is-phone img {
-            transform: scale(1.04);
+            transform: scale(1.05);
             filter: brightness(1.06) saturate(1.08)
         }
 
@@ -2016,13 +2017,18 @@
             font-size: .8rem;
             line-height: 1.65;
             margin-bottom: 14px;
-            flex: 1
+            flex: 1;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden
         }
 
         .proj-tags {
             display: flex;
             flex-wrap: wrap;
-            gap: 5px
+            gap: 5px;
+            margin-top: auto
         }
 
         #certifications {
@@ -5355,7 +5361,6 @@
                         });
                     });
                 }
-                addTilt('.proj-card', 7);
                 addTilt('.about-card', 5);
                 addTilt('.skill-item', 9);
 
